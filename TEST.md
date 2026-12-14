@@ -1,3 +1,9 @@
+## v1.5.18 验证
+
+- 使用已发布依赖，`GOWORK=off go test -v ./...`、`go test -bench=. ./...` 与 `go mod verify` 在 macOS 通过。
+- Windows amd64 构建通过，amd64 和 arm64 测试二进制交叉编译通过。Windows 原生生命周期未验证。
+- 通过 `GOWORK=off go doc` 与源码核对公开 API。
+
 # Test Report: @go/starter
 
 ## v1.5.12

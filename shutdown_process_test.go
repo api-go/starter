@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -91,6 +90,7 @@ func TestForegroundShutdownIsBounded(t *testing.T) {
 			defer cancel()
 			marker := filepath.Join(t.TempDir(), "ready")
 			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestShutdownProcessHelper$")
+			interrupt := shutdownInterrupt(t, cmd)
 			cmd.Env = append(os.Environ(), "STARTER_SHUTDOWN_TEST="+mode, "STARTER_TEST_MARKER="+marker)
 			var output bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &output, &output
@@ -112,13 +112,17 @@ func TestForegroundShutdownIsBounded(t *testing.T) {
 				}
 			}
 			waitFile(marker)
-			_ = cmd.Process.Signal(syscall.SIGINT)
+			if err := interrupt(); err != nil {
+				t.Fatalf("interrupt helper: %v", err)
+			}
 			if mode != "healthy" {
 				waitFile(marker + ".stopping")
 			}
 			began := time.Now()
 			if mode == "repeat" {
-				_ = cmd.Process.Signal(syscall.SIGINT)
+				if err := interrupt(); err != nil {
+					t.Fatalf("interrupt helper: %v", err)
+				}
 			}
 			err := cmd.Wait()
 			if ctx.Err() != nil {

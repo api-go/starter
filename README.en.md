@@ -6,6 +6,9 @@ See [API reference](README.md).
 
 Released dependencies select crypto v1.5.9. Shared Symmetric.Decrypt/DecryptBytes authenticate `12-byte IV || ciphertext || 16-byte tag` first, then try the configured legacy IV. Existing APIs remain unchanged. Prefer EncryptBytesAutoIV for new data and upgrade readers before enabling writers. CBC/SM4 formats are unchanged.
 
+On Windows, `start` launches a detached process and `stop` terminates it directly.
+OS-triggered configuration reload and custom signals are available on Unix.
+
 ## Bounded shutdown (unreleased)
 
 `Register` stop timeouts now bound the entire stop operation, including hooks and

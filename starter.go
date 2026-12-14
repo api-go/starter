@@ -177,7 +177,7 @@ func Start() error {
 
 	// Setup signal handling for graceful shutdown
 	sigs = make(chan os.Signal, 1)
-	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGUSR1, syscall.SIGUSR2)
+	signal.Notify(sigs, startupSignals...)
 
 	var ctx context.Context
 	ctx, cancelCtx = context.WithCancel(context.Background())
@@ -201,13 +201,13 @@ func Wait() {
 
 	for {
 		sig := <-sigs
-		if sig == syscall.SIGHUP {
+		if isReloadSignal(sig) {
 			reloadServices()
 			continue
 		}
 
 		// Handle user custom signals
-		if sig == syscall.SIGUSR1 || sig == syscall.SIGUSR2 {
+		if isUserSignal(sig) {
 			if !handleUserSignal(nil, sig) {
 				getStarterLogger().Info(fmt.Sprintf("[starter] received signal %v, but no service handled it.", sig))
 			}
@@ -434,7 +434,7 @@ func startCmd() {
 	cmd := exec.Command(os.Args[0], serviceCommandArgs(os.Args)...)
 	cmd.Stdout = nil
 	cmd.Stderr = nil
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	configureBackgroundProcess(cmd)
 
 	if err := cmd.Start(); err != nil {
 		getStarterLogger().Error(fmt.Sprintf("[starter] failed to start %s: %v", appName, err))
@@ -460,19 +460,7 @@ func stopCmd() {
 	}
 
 	getStarterLogger().Info(fmt.Sprintf("[starter] stopping %s (PID %d)...", appName, pid))
-	_ = syscall.Kill(pid, syscall.SIGTERM)
-
-	for i := 0; i < 30; i++ {
-		if !isProcessRunning(pid) {
-			removePid()
-			getStarterLogger().Info(fmt.Sprintf("[starter] %s stopped", appName))
-			return
-		}
-		time.Sleep(500 * time.Millisecond)
-	}
-	getStarterLogger().Warning(fmt.Sprintf("[starter] %s failed to stop gracefully, killing...", appName))
-	_ = syscall.Kill(pid, syscall.SIGKILL)
-	removePid()
+	stopProcess(pid)
 }
 
 func restartCmd() {
@@ -677,13 +665,4 @@ func getPid() int {
 
 func removePid() {
 	_ = os.Remove(getPidPath())
-}
-
-func isProcessRunning(p int) bool {
-	process, err := os.FindProcess(p)
-	if err != nil {
-		return false
-	}
-	err = process.Signal(syscall.Signal(0))
-	return err == nil
 }

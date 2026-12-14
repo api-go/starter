@@ -8,6 +8,9 @@ Service starter for @go applications, supporting background mode, PID management
 go get github.com/api-go/starter
 ```
 
+On Windows, `start` launches a detached process and `stop` terminates it directly.
+OS-triggered configuration reload and custom signals are available on Unix.
+
 ## Usage
 
 ```go
