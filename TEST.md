@@ -1,3 +1,7 @@
+## v1.5.19
+
+- GOWORK=off 下 go mod verify、go test -v ./... 和 go test -bench=. ./... 通过。基准输出 0 项。导出工具不可用，使用 go doc -all 与导出源码交叉核对。
+
 ## v1.5.18 验证
 
 - 使用已发布依赖，`GOWORK=off go test -v ./...`、`go test -bench=. ./...` 与 `go mod verify` 在 macOS 通过。

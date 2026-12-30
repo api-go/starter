@@ -6,7 +6,7 @@ require (
 	github.com/api-go/crypto v1.5.11
 	github.com/api-go/file v1.5.11
 	github.com/api-go/id v1.5.10
-	github.com/api-go/log v1.5.22
+	github.com/api-go/log v1.5.26
 	golang.org/x/sys v0.45.0
 )
 
