@@ -1,5 +1,3 @@
-## v1.5.19
-
 ## v1.5.20
 
 GOWORK=off · go test -v ./... · go test -bench=. ./... -benchtime=100ms · PASS
@@ -8,6 +6,7 @@ No ns/op samples
 
 API review via go doc -all and exported declarations (getExports unavailable).
 
+## v1.5.19
 
 - GOWORK=off 下 go mod verify、go test -v ./... 和 go test -bench=. ./... 通过。基准输出 0 项。导出工具不可用，使用 go doc -all 与导出源码交叉核对。
 
