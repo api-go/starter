@@ -1,5 +1,10 @@
 # @go/starter
 
+## v1.5.20
+
+Requires Go 1.25.0 or newer. golang.org/x/sys v0.47.0, golang.org/x/crypto v0.55.0.
+
+
 See [API reference](README.md).
 
 ## AES-GCM configuration compatibility

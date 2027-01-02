@@ -1,5 +1,10 @@
 # @go/starter
 
+## v1.5.20
+
+最低要求 Go 1.25.0。golang.org/x/sys v0.47.0, golang.org/x/crypto v0.55.0.
+
+
 Service starter for @go applications, supporting background mode, PID management, and signal handling.
 
 ## Installation
